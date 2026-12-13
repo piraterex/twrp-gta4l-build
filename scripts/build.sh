@@ -91,6 +91,13 @@ if [ -d "$TWRP_DIR/.repo" ]; then
   repo manifest -r -o "$OUT_DIR/manifest-pinned.xml" >/dev/null 2>&1 || true
 fi
 
+# The build intermediates can fill the CI runner before the Odin tar is made.
+# The recovery image is safely copied outside the TWRP tree already.
+if [ -d "$TWRP_DIR/out" ]; then
+  echo "Freeing TWRP build intermediates before packaging..."
+  rm -rf "$TWRP_DIR/out"
+fi
+
 "$SCRIPT_DIR/package-odin.sh" "$BUILT_IMAGE" "$VARIANT" "$OUT_DIR/images"
 
 if [ -d "$REFERENCE_DIR/unpacked" ]; then
